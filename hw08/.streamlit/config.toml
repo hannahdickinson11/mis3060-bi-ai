@@ -1,7 +1,20 @@
-# Theme for the Wildcat dashboard. Streamlit reads this file when the app starts.
+# Theme for Wildcat Capital Insights.
+# Streamlit reads this at start-up (restart the app after editing).
+# Community Cloud only reads .streamlit/config.toml at the REPO ROOT,
+# so a copy of this file also lives in mis3060-bi-ai/.streamlit/.
+
 [theme]
 base = "light"
-backgroundColor = "#E6F2FF"           # light blue: main page background
-secondaryBackgroundColor = "#CCE4FF"  # slightly deeper light blue: sidebar and input boxes
-primaryColor = "#118DFF"              # accent color (slider, buttons), same blue as the charts
-textColor = "#1F2A37"                 # dark text for easy reading on light blue
+backgroundColor = "#F6F9FD"           # page: very pale blue, almost white
+secondaryBackgroundColor = "#EEF3FA"  # input boxes, unselected pills
+primaryColor = "#118DFF"              # the ONE accent color (same blue as the Power BI report)
+textColor = "#1F2A37"                 # dark slate text
+borderColor = "#DCE6F2"               # soft blue-grey borders
+baseRadius = "0.75rem"                # rounded corners on widgets
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"           # white sidebar, like the cards
+secondaryBackgroundColor = "#EEF3FA"
+
+[client]
+toolbarMode = "viewer"                # hides the Deploy button and developer menu

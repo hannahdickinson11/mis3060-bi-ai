@@ -36,35 +36,35 @@ def _divide(num, den):
 
 
 def _last_month_rows(df):
-    """Rows of df in its last month that has AUM above 0 (empty if none)."""
-    with_aum = df[df["ending_aum"] > 0]
-    if with_aum.empty:
+    """Slice of df for its latest month with any AUM; an empty frame if there is none."""
+    months_with_aum = df.loc[df["ending_aum"].gt(0), "month"]
+    if months_with_aum.empty:
         return df.iloc[0:0]
-    return df[df["month"] == with_aum["month"].max()]
+    return df[df["month"].eq(months_with_aum.max())]
 
 
 # ---------------------------------------------------------------------------
-# Measures from ICE 13
+# Core measures (carried over from the in-class exercise)
 # ---------------------------------------------------------------------------
 
 def ending_aum(df):
-    """AUM summed across rows in the last month of df (a balance); NaN if no AUM."""
+    """Balance at the latest month in df (clients added within that month only); NaN if none."""
     rows = _last_month_rows(df)
     return NAN if rows.empty else rows["ending_aum"].sum()
 
 
 def total_fees(df):
-    """Total fee dollars in df (a flow: summed)."""
-    return df["fees"].sum()
+    """Fee revenue for the whole selection: a flow, so every month is added."""
+    return float(df["fees"].sum())
 
 
 def net_flows(df):
-    """Deposits minus withdrawals in df (a flow: summed)."""
-    return df["net_flows"].sum()
+    """New money in minus money out (Deposits − Withdrawals) over the selection."""
+    return float(df["net_flows"].sum())
 
 
 def effective_fee_rate_bps(df):
-    """Annualized fee rate in bps: sum(fees) x 12 x 10,000 / sum(fee_basis)."""
+    """Fee rate in bps from totals: Σ fees × 12 × 10,000 ÷ Σ fee basis (never an average of rates)."""
     return _divide(df["fees"].sum() * 12 * 10_000, df["fee_basis"].sum())
 
 
@@ -171,7 +171,7 @@ def advisor_scorecard(year_df):
 
 
 def client_year_table(snaps, year):
-    """One row per client: Ending AUM in year, Ending AUM LY and AUM YoY % (from client snapshots)."""
+    """One row per client: Ending AUM, Ending AUM LY, AUM YoY %, last-month YTD return vs benchmark, and any suspect return in year."""
     def last_aum(rows):
         if rows.empty:
             return pd.Series(dtype=float)
@@ -184,34 +184,37 @@ def client_year_table(snaps, year):
     end = last_aum(this_year)
     end_ly = last_aum(snaps[snaps["year"] == year - 1])
 
-    # Labels from each client's last row in the year.
+    # Labels and YTD returns from each client's last row in the year
+    # (returns are year-to-date, so the last month is the full-year figure).
     labels = (
         this_year.sort_values("month")
         .groupby("client_id")
         .last()[["client_label", "client_tier", "risk_profile", "advisor",
-                 "region", "benchmark"]]
+                 "region", "benchmark", "return_ytd", "benchmark_return_ytd",
+                 "active_alpha_ytd"]]
     )
     table = labels.join(end.rename("ending_aum"), how="inner")
     table = table.join(end_ly.rename("ending_aum_ly"), how="left")
     table["aum_yoy_pct"] = (table["ending_aum"] - table["ending_aum_ly"]) / table["ending_aum_ly"]
+    # 1 if any month of this client's year has a suspect return.
+    table["has_suspect_return"] = this_year.groupby("client_id")["is_return_suspect"].max()
     return table.reset_index().sort_values("ending_aum", ascending=False).reset_index(drop=True)
 
 
 # ---------------------------------------------------------------------------
-# Number formats
+# Display helpers
 # ---------------------------------------------------------------------------
 
 def money(x):
-    """Format dollars as $12.73B, $48.7M or $512K; sign first (-$1.2M); NaN -> n/a."""
+    """Readable dollars: $12.73B / $48.7M / $512K, minus sign in front (-$1.2M), n/a for missing."""
     if x is None or (isinstance(x, float) and math.isnan(x)) or pd.isna(x):
         return "n/a"
     sign = "-" if x < 0 else ""
-    x = abs(x)
-    if x >= 1e9:
-        return f"{sign}${x / 1e9:.2f}B"
-    if x >= 1e6:
-        return f"{sign}${x / 1e6:.1f}M"
-    return f"{sign}${x / 1e3:.0f}K"
+    size = abs(x)
+    for limit, suffix, places in ((1e9, "B", 2), (1e6, "M", 1)):
+        if size >= limit:
+            return f"{sign}${size / limit:.{places}f}{suffix}"
+    return f"{sign}${size / 1e3:.0f}K"
 
 
 def pct(x, digits=1):

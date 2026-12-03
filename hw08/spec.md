@@ -34,7 +34,7 @@ The report also has a hidden tooltip page, "TT Segment". It isn't migrated as a 
 | P1-0 | Report page | `st.Page("app_pages/growth_overview.py")` | Same |
 | P1-1 | Insight title ("Market change drove 96% of 2024's $2.08B AUM growth") | `st.subheader(...)` built from the numbers, so it stays true for any year and filter | Same (the title is computed, never typed in) |
 | P1-2 | Market Change definition text box | `st.caption(...)` | Same |
-| P1-3 | Year slicer | Sidebar `st.selectbox("Year")`, shared by all pages | Same |
+| P1-3 | Year slicer | Sidebar `st.select_slider("Year")`, shared by all pages | **CHANGE:** a slider is faster than a drop-down for 5 ordered years |
 | P1-4 | Risk Profile slicer | Moved to the **Client Explorer** page filters | **CHANGE:** risk profile is a client attribute. The aggregated table (month × tier × advisor) has no risk-profile column, and adding one would multiply its rows. It belongs on the client-grain page. |
 | P1-5 | KPI cards: Ending AUM, AUM YoY %, Net Flows, Market Change, Organic Growth Rate | `st.metric` × 4: Ending AUM (with the YoY % as its delta), Net Flows, Market Change, Organic Growth | Same values. YoY % is shown as the delta arrow on the Ending AUM card, as the assignment asks. |
 | P1-6 | Waterfall "New money vs market change" (Net Flows → Market Change → Total) | Plotly `go.Waterfall` | Same |
@@ -59,7 +59,7 @@ In Power BI, page 2 was a drill-through for one client tier. In Streamlit, the s
 
 | Element | Streamlit | Status |
 |---|---|---|
-| Page filters: risk profile, AUM range, "exclude suspect returns" | `st.multiselect`, `st.slider`, `st.checkbox` (page-specific) | **ADD** |
+| Page filters: risk profile, AUM range, "exclude suspect returns" | `st.pills`, `st.slider`, `st.toggle` (page-specific) | **ADD** |
 | Client list | `st.dataframe` + `st.column_config` | **ADD** |
 | Download | `st.download_button` (CSV of the filtered list) | **ADD** |
 | One-client detail | `st.selectbox` → return YTD vs benchmark YTD by month (Plotly line) + KPI cards | **ADD** |
@@ -67,6 +67,13 @@ In Power BI, page 2 was a drill-through for one client tier. In Streamlit, the s
 ### New page: **About**
 
 KPI definitions, data limitations, and the AI-assisted, audited summary with its audit table. **ADD**
+
+### Look and layout (CHANGE from Power BI)
+- **Theme:** a very pale blue page with every KPI and chart on a white card, and one accent blue (#118DFF, the same as the Power BI report). Grey is for context (last year, market change).
+- **Filters as buttons:** a Year slider and clickable pills for tier and region, instead of Power BI drop-down slicers. Quicker to use, and there's nothing to type.
+- **Titles:** every insight title sits above its chart as text (one style everywhere), so long titles wrap instead of being cut off.
+- **Growth Overview layout:** KPI cards / waterfall + trend / tier + region, side by side. The Power BI page had the tier chart full width.
+- **Line charts zoom:** the AUM trend axis does not start at $0, so the yearly climb is visible. Bar charts still start at zero (Week 11).
 
 ### Added across the app (beyond Power BI)
 - `pytest` tests that check the KPI functions against the Assignment 6 verified values
@@ -114,13 +121,13 @@ Rates are never averaged across rows. The first year in the data (2020) shows "n
 
 | Filter | Where | Widget | `key=` | Applies to |
 |---|---|---|---|---|
-| Year | Sidebar (all pages) | `st.selectbox`, default = latest year (2024) | `"year"` | Every page |
-| Client tier | Sidebar (all pages) | `st.multiselect`, default = all tiers | `"tiers"` | Every page |
-| Region | Sidebar (all pages) | `st.multiselect`, default = all regions | `"regions"` | Every page |
+| Year | Sidebar (all pages) | `st.select_slider`, default = latest year (2024) | `"year"` | Every page |
+| Client tier | Sidebar (all pages) | `st.pills` (multi), default = all tiers on | `"tiers"` | Every page |
+| Region | Sidebar (all pages) | `st.pills` (multi), default = all regions on | `"regions"` | Every page |
 | Advisor | Advisor Explorer only | `st.selectbox`, default = "All advisors (firm)" | `"advisor"` | Advisor Explorer drill-down |
-| Risk profile | Client Explorer only | `st.multiselect`, default = all | `"risk"` | Client Explorer |
+| Risk profile | Client Explorer only | `st.pills` (multi), default = all on | `"risk"` | Client Explorer |
 | AUM range | Client Explorer only | `st.slider` ($M) | `"aum_range"` | Client Explorer |
-| Exclude suspect returns | Client Explorer only | `st.checkbox`, default = on | `"exclude_suspect"` | Client Explorer |
+| Exclude suspect returns | Client Explorer only | `st.toggle`, default = on | `"exclude_suspect"` | Client Explorer |
 | Client | Client Explorer only | `st.selectbox` | `"client"` | Client Explorer detail |
 
 The shared filters are created once in `streamlit_app.py`, before `st.navigation(...).run()`. Because they have a `key=`, `st.session_state` keeps the values when you switch pages. Every page reads them from `st.session_state` and shows them in a caption, e.g. *"Year: 2024 · Tiers: All · Regions: All · compared with 2023"*.
