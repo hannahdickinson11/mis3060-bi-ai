@@ -106,7 +106,7 @@ Rates are never averaged across rows. The first year in the data (2020) shows "n
 
 **Alpha Signal thresholds** (same as Assignment 7): **Outperforming** if weighted alpha ≥ +2.0%, **Lagging** if ≤ −2.0%, otherwise **In line**.
 
-**Advisor flag:** gap vs firm = advisor's effective fee rate − firm's effective fee rate (bps, same filters). Flag "Below firm" if the gap ≤ −5 bps, "Above firm" if ≥ +5 bps, otherwise "In line".
+**Advisor flag:** gap vs firm = advisor's effective fee rate − firm's effective fee rate (bps, same filters). Flag "Below firm" if the gap ≤ −3 bps, "Above firm" if ≥ +3 bps, otherwise "In line". (I tested 5 bps first, but it flagged only 1 of 25 advisors in 2024; 3 bps flags 6.)
 
 ---
 
