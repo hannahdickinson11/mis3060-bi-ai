@@ -1,0 +1,7 @@
+# Theme for the Wildcat dashboard. Streamlit reads this file when the app starts.
+[theme]
+base = "light"
+backgroundColor = "#E6F2FF"           # light blue: main page background
+secondaryBackgroundColor = "#CCE4FF"  # slightly deeper light blue: sidebar and input boxes
+primaryColor = "#118DFF"              # accent color (slider, buttons), same blue as the charts
+textColor = "#1F2A37"                 # dark text for easy reading on light blue
