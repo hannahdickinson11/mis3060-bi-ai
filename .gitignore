@@ -29,6 +29,8 @@ secrets.*
 !02_Data/.gitkeep
 *.csv
 !hw*/*.csv
+# HW8: the Streamlit app reads these at run time (Community Cloud needs them in the repo)
+!hw08/data/wildcat/*.csv
 *.xlsx
 *.parquet
 *.h5
