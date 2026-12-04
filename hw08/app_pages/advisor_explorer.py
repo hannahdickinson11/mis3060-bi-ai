@@ -15,7 +15,9 @@ from app_shared import (ACCENT, MONTH_NAMES, MUTED, apply_filters, bps_delta,
                         filters, headline, keep_valid, load_data,
                         money_delta, monthly_aum, pct_delta, pts_delta,
                         stop_if_empty, style_fig)
-from wildcat.metrics import (FEE_GAP_FLAG_BPS, advisor_scorecard,
+import pandas as pd
+
+from wildcat.metrics import (FEE_GAP_FLAG_BPS, advisor_scorecard, bps,
                              alpha_signal, avg_aum_per_client,
                              client_year_table, effective_fee_rate_bps,
                              ending_aum, ending_clients, fee_yield_bps,
@@ -101,13 +103,14 @@ headline(f"{who}: {year} detail")
 r1 = st.columns(4)
 r1[0].metric("Ending AUM", money(ending_aum(scope_year)),
              delta=pct_delta(split["ending_aum"], split["ending_aum_ly"], year - 1))
-r1[1].metric("Ending Clients", f"{ending_clients(scope_year):,.0f}",
+n_clients = ending_clients(scope_year)
+r1[1].metric("Ending Clients", "n/a" if pd.isna(n_clients) else f"{n_clients:,.0f}",
              delta=count_delta(ending_clients(scope_year),
                                ending_clients(scope_ly) if has_ly else NAN, year - 1))
 r1[2].metric("Avg AUM per Client", money(avg_aum_per_client(scope_year)),
              delta=pct_delta(avg_aum_per_client(scope_year),
                              avg_aum_per_client(scope_ly) if has_ly else NAN, year - 1))
-r1[3].metric("Fee Yield", f"{fee_yield_bps(scope_year):.2f} bps",
+r1[3].metric("Fee Yield", bps(fee_yield_bps(scope_year)),
              delta=bps_delta(fee_yield_bps(scope_year),
                              fee_yield_bps(scope_ly) if has_ly else NAN, year - 1),
              help="Fees × 12 × 10,000 ÷ sum of monthly AUM.")
@@ -130,7 +133,7 @@ with left, card("advisor-trend"):
     now = monthly_aum(scope_year)
     ly = monthly_aum(scope[scope["year"] == year - 1])
     yoy = split["aum_yoy_pct"]
-    if ly.empty:
+    if pd.isna(split["ending_aum_ly"]) or pd.isna(yoy):   # no usable prior year
         title = f"{who}: AUM by month, {year}"
     else:
         title = f"{who}: AUM {'up' if yoy >= 0 else 'down'} {pct(abs(yoy))} on {year - 1}"

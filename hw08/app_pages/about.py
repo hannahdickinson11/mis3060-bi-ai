@@ -53,6 +53,7 @@ with card("limits"):
 - **Suspect returns.** 3,875 snapshot rows (about 3%) are flagged `is_return_suspect = 1`. They are left out of AUM-Weighted Alpha. The Client Explorer can hide those clients too.
 - **Monthly snapshots.** AUM is a month-start snapshot, so "Ending AUM" for a year is the December snapshot.
 - **2020 is the first year**, so it has no growth split.
+- **Clients who leave mid-year** (162 client-years) have no December AUM, so the Client Explorer leaves them out of that year's list, along with their returns. Their earlier months still count in the firm-level monthly totals.
 """)
 
 summary_file = CONTENT / "ai_summary.md"

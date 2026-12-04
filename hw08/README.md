@@ -107,7 +107,24 @@ The side-by-side image [`design/side_by_side_growth.png`](design/side_by_side_gr
 
 ## Claude Code review
 
-*To be completed in Part F.2: a review of the whole `hw08/` folder (balances vs. flows, caching, empty states, deployment readiness), with at least three findings marked fix / won't fix + reason.*
+I ran Claude Code in VS Code on the whole `hw08/` folder and asked it to check (1) balances vs. flows, (2) caching, (3) empty states and (4) deployment readiness. It read every file, ran the 10 tests (all passed), and loaded every page headlessly with Streamlit's `AppTest` under **328 page × filter combinations**: no tiers, no regions, every year, every tier/region pair, no risk profiles, and every advisor in 2020 and 2024. None raised an exception or showed "nan".
+
+**What passed:** Ending AUM, clients and alpha use the last month only, while fees and net flows are summed, and rates are recomputed from sums. There is one `@st.cache_data` loader (cold load 0.22 s, about 8 ms after that). Every page warns and stops cleanly when the filters leave no data. Paths are built from `__file__`, and the CSVs are committed.
+
+| # | Finding (file) | Decision | Reason / what I did |
+|---|---|---|---|
+| 1 | Repo-root `.streamlit/config.toml` was not committed, so the deployed app used the default theme | **Fix** | Committed `mis3060-bi-ai/.streamlit/config.toml`. Community Cloud only reads the root copy |
+| 2 | Fee Yield is the only place AUM is added across months (`metrics.py`, `fee_yield_bps`) | **Fix (docstring)** | The math is correct: Σ fees × 12 ÷ Σ monthly AUM is the fee rate on *average* AUM. The docstring now says so, so it isn't mistaken for the "summed balance" trap |
+| 3 | "Ending" means the last month of each group, not of the year (`metrics.py`, `_last_month_rows`) | **Won't fix** | Every tier × advisor has all 60 months (4,500 = 60 × 3 × 25), so each group's last month is always December |
+| 4 | Clients who leave mid-year drop out of the Client Explorer for that year (`metrics.py`, `client_year_table`) | **Fix (documented)** | Matches the balance rule (no December AUM). Added to *Data limitations* on the About page (162 client-years) |
+| 5 | Advisor trend title could read "down n/a" if the prior year has rows but no AUM (`advisor_explorer.py`) | **Fix** | Now checks `pd.isna(ending_aum_ly)`, like the Growth Overview |
+| 6 | Ending Clients and Fee Yield cards would show "nan" instead of "n/a" (`advisor_explorer.py`) | **Fix** | Now use the NaN-safe `bps()` formatter and a NaN check |
+| 7 | AUM slider would crash if the top client's AUM were $0 (`client_explorer.py`) | **Fix** | `max_m = max(1.0, …)`. This can't happen with the current data, but the guard costs nothing |
+| 8 | No upper bound on `streamlit>=1.68` (`requirements.txt`) | **Won't fix** | An upper bound would block future security fixes. The minimum is the version the app needs (`delta_arrow`) |
+| 9 | Old untracked `gitignore` (no dot) at the repo root; byte-order mark in `hw08/.gitignore` | **Won't fix** | Outside the app and harmless. `git check-ignore` confirms the rules still work |
+| 10 | `content/ai_summary.md` didn't exist yet | **Fixed** | Added in Part F.3 and committed |
+
+After the fixes, `pytest -q` still shows `10 passed`, and the HNW numbers are unchanged (687 clients, 61.39 bps).
 
 ## Known limitations
 

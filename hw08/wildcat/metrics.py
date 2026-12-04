@@ -84,7 +84,7 @@ def avg_aum_per_client(df):
 
 
 def fee_yield_bps(df):
-    """Fee yield in bps: sum(fees) x 12 x 10,000 / sum of monthly AUM."""
+    """Fee yield in bps: Σ fees × 12 × 10,000 ÷ Σ monthly AUM (the denominator is AVERAGE AUM, not Ending AUM)."""
     return _divide(df["fees"].sum() * 12 * 10_000, df["ending_aum"].sum())
 
 

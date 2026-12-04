@@ -27,7 +27,7 @@ clients = client_year_table(scope, year)
 
 # --- Page filters (this page only) ------------------------------------------------
 all_risk = sorted(snaps["risk_profile"].dropna().unique())
-max_m = float(math.ceil(clients["ending_aum"].max() / 1e6))   # top of slider, $M
+max_m = max(1.0, float(math.ceil(clients["ending_aum"].max() / 1e6)))   # top of slider, $M (never 0)
 
 # Remember choices between reruns, but reset any that no longer fit the data.
 st.session_state.setdefault("risk", all_risk)
