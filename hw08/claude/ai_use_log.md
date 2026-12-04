@@ -59,6 +59,6 @@ Tools: **Claude** (chat, with access to my repo folder) to draft code and text; 
 
 **What I used:** the draft in `content/ai_summary.md`, shown on the About page under an "AI-assisted and audited" label, with an audit table tracing every number to its metric function and test or reconciliation row.
 
-**What I changed:** *(fill in after editing: e.g. wording I changed, a recommendation I added or removed)*
+**What I changed:** Reworded a few phrases ('showing a gain of', 'added only') and checked that the word count and every number still matched the audit table.
 
 **How I audited it:** every number was recomputed with the metric functions before it went into the text (e.g. Northeast AUM change = $32.2M flows + $703.1M market = $735.3M; 2023 organic growth 0.83% from the A6 file).
