@@ -1,6 +1,6 @@
  >In 2024, Wildcat Capital's assets under management rose 19.6% to \$12.73B, showing a gain of \$2.08B. Almost all of that growth came from the market: market change added \$2.01B (96%), while net new money from clients added only \$77.5M (4%). Organic growth was 0.73% of last year's AUM, slightly below 2023's 0.83%. UHNW clients drove most of the market gain (\$1.57B), and the Northeast added the most AUM of any region (\$735.3M). The firm earned \$48.7M in fees at an effective rate of 45.5 bps. AUM-weighted alpha was +1.45%, an "In line" signal. Six of our 25 advisors charge at least 3 bps above or below the firm's rate and are worth a pricing review. Because growth depended on markets, raising net new money should be the 2025 priority.
 
-*128 words · Year 2024, all tiers, all regions*
+*129 words · Year 2024, all tiers, all regions*
 
 #### Audit table
 
